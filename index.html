@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<!--
+  JOSHUA WORKS: form para sa nagbebenta ng bike
+  1. CONFIG      mga key
+  2. STYLE       kulay at itsura
+  3. BACKGROUND  bundok, daan, siklista
+  4. FORM        mga tanong
+  5. SCRIPT      photos, pag-check, pagpapadala
+-->
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joshua Works: Ibenta ang bike mo</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+
+<!-- ========== 1. CONFIG ========== -->
+<script>
+// Punan ang tatlo. Kapag may blangko: DEMO MODE (walang naipapadala).
+// HUWAG ilagay dito ang Cloudinary API Secret.
+const CONFIG = {
+  cloudName: "seg8krvs",     // Cloudinary cloud name
+  uploadPreset: "joshua.works",  // Cloudinary UNSIGNED upload preset
+  web3formsKey: "8585b2c7-7976-472e-966e-376dd55d4bb0"   // Web3Forms access key
+};
+</script>
+
+<!-- ========== 2. STYLE ========== -->
+<style>
+  /* Mga kulay (light mode) */
+  :root {
+    --bg:#f3faff; --card:#fff; --ink:#12304a; --muted:#4d677d; --line:#c3ddef;
+    --main:#1266b8; --on-main:#fff; --bad:#b3261e;
+    --sky:#aee0ff; --far:#74bce8; --hill:#4a9b73; --road:#55606b;
+  }
+  /* Mga kulay (dark mode) */
+  @media (prefers-color-scheme:dark) {
+    :root {
+      color-scheme:dark;
+      --bg:#0e1b2a; --card:#172a3d; --ink:#eaf5ff; --muted:#a9c1d6; --line:#34516b;
+      --main:#7cc4ff; --on-main:#08213a; --bad:#ff9a90;
+      --sky:#1c3d5e; --far:#2c5a82; --hill:#24543f; --road:#0d141b;
+    }
+  }
+
+  /* Layout */
+  * { box-sizing:border-box; margin:0; padding:0 }
+  [hidden] { display:none !important }
+  body { background:var(--bg); color:var(--ink); font:16px/1.5 'M PLUS Rounded 1c',system-ui,sans-serif }
+  #bg { position:fixed; inset:0; width:100%; height:100%; z-index:-1; background:linear-gradient(var(--sky),var(--bg) 60%) }
+  header { height:55vh; min-height:320px; padding:32px 16px; text-align:center }
+  h1 { font-size:3rem; font-weight:800; line-height:1.15 }
+  main { max-width:28rem; margin:auto; padding:0 16px 40px }
+  fieldset { border:0; min-width:0 }
+
+  /* Mga kahon at label */
+  .title { display:block; font-size:1.1rem; font-weight:800; margin-bottom:8px }
+  .card { display:block; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:16px }
+  .sub { display:block; font-weight:700; margin-top:12px }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+  .two .sub { margin:0 }
+  .muted { color:var(--muted); font-size:.9rem; font-weight:400 }
+  summary { font-weight:700; cursor:pointer }
+  details p { font-size:.9rem; margin-top:6px }
+
+  /* Inputs at buttons */
+  input, textarea { width:100%; margin-top:4px; padding:14px; font-family:inherit; font-size:16px; color:var(--ink); background:var(--card); border:2px solid var(--line); border-radius:16px }
+  button { font-family:inherit; cursor:pointer }
+  button:disabled { opacity:.6 }
+  .btn { width:100%; padding:16px; border:0; border-radius:99px; background:var(--main); color:var(--on-main); font-size:18px; font-weight:800 }
+  :focus-visible, #drop:focus-within { outline:3px solid var(--main); outline-offset:2px }
+
+  /* Photos */
+  #drop { display:block; padding:24px; text-align:center; border:2px dashed var(--main); border-radius:16px; cursor:pointer }
+  #drop span, #drop b { display:block }
+  #photos { position:absolute; width:1px; height:1px; opacity:0 }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px }
+  .grid div { position:relative }
+  .grid img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px }
+  .grid button { position:absolute; top:4px; right:4px; width:36px; height:36px; border:0; border-radius:50%; background:#000b; color:#fff; font-size:24px }
+
+  /* Mensahe at summary */
+  #status { font-weight:700; margin-bottom:12px }
+  #status:not(:empty) { background:var(--card); padding:12px; border-radius:12px }
+  #status.error { color:var(--bad) }
+  dt { color:var(--muted); font-size:.9rem; margin-top:12px }
+  dd { white-space:pre-wrap; overflow-wrap:anywhere }
+  #done .btn { margin-top:20px }
+</style>
+</head>
+<body>
+
+<!-- ========== 3. BACKGROUND ========== -->
+<svg id="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g transform="translate(200 0)">
+    <!-- araw, malayong bundok, malapit na bundok -->
+    <circle cx="540" cy="170" r="28" fill="#ffd35c"/>
+    <path fill="var(--far)" d="M-200 430L-40 330L60 390L190 280L290 360L370 300L520 390L610 290L800 420L900 340L1000 430V800H-200Z"/>
+    <path fill="var(--hill)" d="M-200 600L0 560Q210 500 300 360L420 210L530 370Q640 520 800 540L1000 580V800H-200Z"/>
+    <!-- daang paahon at guhit sa gitna -->
+    <path fill="var(--road)" d="M280 800C330 640 510 610 455 520C410 450 330 440 385 380C425 335 440 290 418 215H424C465 290 455 340 415 385C375 430 440 440 490 505C575 620 440 680 480 800Z"/>
+    <path fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12" d="M380 800C385 660 545 615 473 513C425 445 352 437 400 383C440 338 453 290 421 215"/>
+    <!-- siklista -->
+    <g transform="translate(402 364) rotate(-22) scale(1.3)" fill="none" stroke="#14202b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="-18" cy="0" r="12"/><circle cx="18" cy="0" r="12"/>
+      <path d="M-18 0L-6-17H12L18 0M-6-17L2 0H-18M2 0L12-17L10-24H16M-7-21L6-12L2 0"/>
+      <path stroke="#d9381e" stroke-width="6" d="M-8-22L8-36L14-25"/>
+      <circle cx="13" cy="-43" r="6" fill="#d9381e" stroke="none"/>
+    </g>
+  </g>
+</svg>
+
+<!-- ========== 4. FORM ========== -->
+<header>
+  <h1>Joshua Works</h1>
+  <p><b>Ibenta ang bike mo</b></p>
+</header>
+
+<main>
+<form id="form" novalidate>
+<fieldset id="fields">
+
+  <details class="card">
+    <summary>Tingnan ang halimbawa</summary>
+    <p><b>Picture:</b> buong bike mula sa gilid, drivetrain, at close-up ng gasgas</p>
+    <p><b>Specs:</b> Road bike, size 50, alloy frame, Shimano Sora 9-speed</p>
+    <p><b>Issue:</b> may maliit na gasgas sa top tube</p>
+    <p><b>Asking price:</b> ₱18,000</p>
+    <p><b>Lowest price:</b> ₱16,000</p>
+    <p><b>City:</b> Quezon City</p>
+    <p><b>Contact:</b> 09XX XXX XXXX</p>
+  </details>
+
+  <div class="card">
+    <span class="title">1. Picture ng bike</span>
+    <label id="drop">
+      <input id="photos" type="file" accept="image/*" multiple>
+      <span style="font-size:2.25rem">🚲</span>
+      <b>Idagdag ang photos</b>
+      <span class="muted">Unahin ang buong bike mula sa gilid</span>
+    </label>
+    <div id="thumbs" class="grid"></div>
+  </div>
+
+  <div class="card">
+    <label class="title">2. Specs
+      <textarea id="specs" rows="4" placeholder="Hal. Road bike, size 50, Shimano Sora 9-speed"></textarea>
+    </label>
+    <label class="sub">Issue <span class="muted">(optional)</span>
+      <input id="issue" placeholder="Hal. may gasgas sa top tube">
+    </label>
+  </div>
+
+  <div class="card">
+    <span class="title">3. Presyo (PHP)</span>
+    <div class="two">
+      <label class="sub">Asking price <input id="price" inputmode="numeric" placeholder="18,000"></label>
+      <label class="sub">Lowest price <input id="lowest" inputmode="numeric" placeholder="16,000"></label>
+    </div>
+  </div>
+
+  <label class="card title">4. City <input id="city" placeholder="Hal. Quezon City"></label>
+  <label class="card title">5. Email o phone number <input id="contact" placeholder="Para makontak ka namin"></label>
+
+  <input type="checkbox" id="botcheck" hidden> <!-- panghuli ng spam bot -->
+  <p id="status" role="status"></p>
+  <button class="btn">Ipadala ang bike ko</button>
+</fieldset>
+</form>
+
+<section id="done" class="card" tabindex="-1" hidden>
+  <h2 id="doneTitle"></h2>
+  <p id="doneNote" class="muted"></p>
+  <dl id="summary"></dl>
+  <div id="doneThumbs" class="grid"></div>
+  <button type="button" class="btn" onclick="location.reload()">Magpadala ng isa pa</button>
+</section>
+</main>
+
+<!-- ========== 5. SCRIPT ========== -->
+<script>
+// id ng input : label sa email at summary.
+// Bagong tanong? Maglagay ng <input id="..."> sa FORM, tapos isang linya dito.
+const FIELDS = {
+  specs: "Specs",
+  issue: "Issue",
+  price: "Asking price (PHP)",
+  lowest: "Lowest price (PHP)",
+  city: "City",
+  contact: "Contact"
+};
+
+const $ = id => document.getElementById(id);
+const DEMO = !Object.values(CONFIG).every(Boolean);
+const isEmail = text => /^\S+@\S+\.\S+$/.test(text);
+const toNumber = text => Number(text.replace(/,/g, ""));
+let photos = [];  // bawat isa: { file, preview, url }
+
+function say(text, isError) {
+  $("status").textContent = text;
+  $("status").className = isError ? "error" : "";
+}
+
+// ----- Photos -----
+function makeImage(photo) {
+  const img = new Image();
+  img.src = photo.preview;
+  img.alt = "Photo ng bike";
+  return img;
+}
+
+function showPhotos() {
+  $("thumbs").replaceChildren(...photos.map((photo, i) => {
+    const box = document.createElement("div");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Alisin ang photo " + (i + 1));
+    remove.onclick = () => { photos.splice(i, 1); showPhotos(); };
+    box.append(makeImage(photo), remove);
+    return box;
+  }));
+}
+
+function addPhotos(files) {
+  if ($("fields").disabled) return;  // bawal magdagdag habang nagpapadala
+  for (const file of files)
+    if (file.type.startsWith("image/") || /\.hei[cf]$/i.test(file.name))
+      photos.push({ file, preview: URL.createObjectURL(file) });
+  say("");
+  showPhotos();
+}
+
+$("photos").onchange = e => { addPhotos(e.target.files); e.target.value = ""; };
+$("drop").ondrop = e => addPhotos(e.dataTransfer.files);
+// Para hindi buksan ng browser ang na-drag na file
+["dragover", "drop"].forEach(type => addEventListener(type, e => e.preventDefault()));
+
+// ----- Comma sa presyo (18000 → 18,000) -----
+for (const id of ["price", "lowest"]) $(id).oninput = e => {
+  const digits = e.target.value.replace(/\D/g, "").slice(0, 9);
+  e.target.value = digits ? Number(digits).toLocaleString("en-US") : "";
+};
+
+// ----- Pag-check: ibinabalik ang mensahe kung may mali -----
+function findProblem(d) {
+  if (!photos.length) return "Magdagdag ng kahit isang photo.";
+  if (!d.specs) return "Ilagay ang specs ng bike.";
+  if (!toNumber(d.price)) return "Ilagay ang asking price.";
+  if (!toNumber(d.lowest)) return "Ilagay ang lowest price.";
+  if (toNumber(d.lowest) > toNumber(d.price)) return "Hindi dapat mas mataas ang lowest price sa asking price.";
+  if (!d.city) return "Ilagay ang city mo.";
+  if (!isEmail(d.contact) && d.contact.replace(/\D/g, "").length < 7) return "Ilagay ang tamang email o phone number.";
+}
+
+// ----- Upload at email -----
+// Pinapaliit ang photo para mabilis ang upload
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(done => canvas.toBlob(done, "image/jpeg", 0.85));
+    return blob || file;
+  } catch { return file; }  // kung hindi kaya, original ang ia-upload
+}
+
+async function upload(file) {
+  const body = new FormData();
+  body.append("file", await shrink(file));
+  body.append("upload_preset", CONFIG.uploadPreset);
+  const url = `https://api.cloudinary.com/v1_1/${CONFIG.cloudName}/image/upload`;
+  const res = await fetch(url, { method: "POST", body });
+  if (!res.ok) throw new Error("Cloudinary error " + res.status);
+  return (await res.json()).secure_url;
+}
+
+async function sendEmail(data) {
+  const payload = {
+    access_key: CONFIG.web3formsKey,
+    from_name: "Joshua Works",
+    subject: `Bike for sale: PHP ${data.price}, ${data.city}`
+  };
+  for (const [id, label] of Object.entries(FIELDS)) payload[label] = data[id] || "Wala";
+  payload.Photos = photos.map(p => p.url).join("\n");
+  if (isEmail(data.contact)) payload.email = data.contact;  // para ma-reply-an
+  const res = await fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!out.success) throw new Error("Web3Forms error " + res.status);
+}
+
+// ----- Screen pagkatapos magpadala -----
+function showDone(data) {
+  $("form").hidden = true;
+  $("done").hidden = false;
+  $("doneTitle").textContent = DEMO ? "Demo mode" : "Naipadala na!";
+  $("doneNote").textContent = DEMO ? "Walang naipadala. Punan muna ang CONFIG." : "Natanggap na ang detalye ng bike mo.";
+  for (const [id, label] of Object.entries(FIELDS)) {
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = label;
+    dd.textContent = data[id] || "Wala";
+    $("summary").append(dt, dd);
+  }
+  $("doneThumbs").append(...photos.map(makeImage));
+  $("done").focus();
+  scrollTo(0, 0);
+}
+
+// ----- Kapag pinindot ang Ipadala -----
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  if ($("botcheck").checked) return;
+  const data = {};
+  for (const id in FIELDS) data[id] = $(id).value.trim();
+  const problem = findProblem(data);
+  if (problem) return say(problem, true);
+
+  $("fields").disabled = true;
+  try {
+    if (!DEMO) {
+      for (const [i, photo] of photos.entries()) {
+        say(`Ina-upload ang photo ${i + 1} sa ${photos.length}…`);
+        photo.url ||= await upload(photo.file);
+      }
+      say("Ipinapadala…");
+      await sendEmail(data);
+    }
+    showDone(data);
+  } catch (error) {
+    console.error(error);
+    say("Hindi natuloy. Tingnan ang internet mo at pindutin ulit ang Ipadala.", true);
+  } finally {
+    $("fields").disabled = false;
+  }
+};
+</script>
+</body>
+</html>
